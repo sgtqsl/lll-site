@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>lll.vc.ci — a small site for small tools</title>
+<meta name="description" content="lll.vc.ci is a small personal corner of the web: a few tools, notes and experiments, kept deliberately simple.">
+<meta name="theme-color" content="#0b0c0e">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23111'/%3E%3Ctext x='16' y='22' font-family='system-ui,sans-serif' font-size='15' font-weight='600' fill='%23fff' text-anchor='middle'%3Elll%3C/text%3E%3C/svg%3E">
+<style>
+  :root{
+    --bg:#fbfbfa;
+    --surface:#ffffff;
+    --surface-2:#f4f4f2;
+    --text:#14151a;
+    --muted:#61646e;
+    --line:#e6e6e2;
+    --accent:#2f6f5e;
+    --accent-soft:rgba(47,111,94,.10);
+    --shadow:0 1px 2px rgba(16,18,24,.05), 0 8px 24px -12px rgba(16,18,24,.18);
+    --radius:16px;
+    --max:1080px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0b0c0e;
+      --surface:#14161a;
+      --surface-2:#1b1e23;
+      --text:#eceded;
+      --muted:#9ba0aa;
+      --line:#24272d;
+      --accent:#6dd3b0;
+      --accent-soft:rgba(109,211,176,.12);
+      --shadow:0 1px 2px rgba(0,0,0,.4), 0 12px 32px -16px rgba(0,0,0,.8);
+    }
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    font-size:16px;
+    line-height:1.65;
+    -webkit-font-smoothing:antialiased;
+  }
+  a{color:inherit;text-decoration:none}
+  .wrap{max-width:var(--max);margin:0 auto;padding:0 24px}
+
+  /* header */
+  header{
+    position:sticky;top:0;z-index:20;
+    background:color-mix(in srgb, var(--bg) 82%, transparent);
+    backdrop-filter:saturate(140%) blur(12px);
+    border-bottom:1px solid var(--line);
+  }
+  .nav{display:flex;align-items:center;justify-content:space-between;height:64px;gap:16px}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:650;letter-spacing:-.01em}
+  .mark{
+    width:28px;height:28px;border-radius:9px;display:grid;place-items:center;
+    background:var(--text);color:var(--bg);font-size:12px;font-weight:700;letter-spacing:-.02em;
+  }
+  .nav ul{display:flex;gap:6px;list-style:none;margin:0;padding:0}
+  .nav ul a{
+    display:inline-block;padding:8px 12px;border-radius:999px;
+    font-size:14px;color:var(--muted);transition:.18s ease;
+  }
+  .nav ul a:hover{color:var(--text);background:var(--surface-2)}
+
+  /* hero */
+  .hero{padding:88px 0 64px;position:relative;overflow:hidden}
+  .hero:before{
+    content:"";position:absolute;inset:-40% 40% 40% -10%;
+    background:radial-gradient(closest-side, var(--accent-soft), transparent 70%);
+    pointer-events:none;
+  }
+  .pill{
+    display:inline-flex;align-items:center;gap:8px;
+    border:1px solid var(--line);background:var(--surface);
+    padding:6px 12px;border-radius:999px;font-size:13px;color:var(--muted);
+    box-shadow:var(--shadow);
+  }
+  .dot{width:7px;height:7px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+  h1{
+    font-size:clamp(34px,6vw,60px);line-height:1.06;letter-spacing:-.03em;
+    margin:22px 0 18px;font-weight:680;max-width:18ch;
+  }
+  h1 em{font-style:normal;color:var(--accent)}
+  .lede{margin:0;max-width:56ch;color:var(--muted);font-size:clamp(16px,2.2vw,19px)}
+  .cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:32px}
+  .btn{
+    display:inline-flex;align-items:center;gap:8px;
+    padding:12px 20px;border-radius:12px;font-weight:600;font-size:15px;
+    border:1px solid var(--line);background:var(--surface);box-shadow:var(--shadow);
+    transition:.18s ease;
+  }
+  .btn:hover{transform:translateY(-1px)}
+  .btn.primary{background:var(--text);color:var(--bg);border-color:var(--text)}
+
+  /* sections */
+  section{padding:56px 0}
+  .kicker{
+    font-size:12px;letter-spacing:.14em;text-transform:uppercase;
+    color:var(--muted);margin:0 0 10px;font-weight:600;
+  }
+  h2{font-size:clamp(22px,3.2vw,30px);letter-spacing:-.02em;margin:0 0 28px;font-weight:660}
+
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+  .card{
+    background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+    padding:22px;box-shadow:var(--shadow);transition:.2s ease;
+    display:flex;flex-direction:column;gap:8px;
+  }
+  .card:hover{transform:translateY(-2px);border-color:color-mix(in srgb, var(--accent) 40%, var(--line))}
+  .icon{
+    width:36px;height:36px;border-radius:11px;display:grid;place-items:center;
+    background:var(--accent-soft);color:var(--accent);margin-bottom:6px;
+  }
+  .icon svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+  .card h3{margin:0;font-size:16.5px;font-weight:640;letter-spacing:-.01em}
+  .card p{margin:0;color:var(--muted);font-size:14.5px}
+  .meta{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto;padding-top:12px}
+  .tag{
+    font-size:12px;color:var(--muted);background:var(--surface-2);
+    border-radius:999px;padding:3px 9px;
+  }
+
+  /* about */
+  .about{
+    display:grid;grid-template-columns:1.15fr .85fr;gap:32px;align-items:start;
+    background:var(--surface);border:1px solid var(--line);border-radius:calc(var(--radius) + 6px);
+    padding:32px;box-shadow:var(--shadow);
+  }
+  .about p{margin:0 0 14px;color:var(--muted)}
+  .about p:last-child{margin-bottom:0}
+  .facts{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+  .facts li{display:flex;justify-content:space-between;gap:16px;padding-bottom:12px;border-bottom:1px dashed var(--line);font-size:14.5px}
+  .facts li:last-child{border-bottom:0;padding-bottom:0}
+  .facts span:first-child{color:var(--muted)}
+  .facts span:last-child{font-weight:600;text-align:right}
+
+  /* footer */
+  footer{border-top:1px solid var(--line);padding:36px 0 56px;color:var(--muted);font-size:14px}
+  .foot{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:center}
+  .foot a{color:var(--muted);transition:.18s}
+  .foot a:hover{color:var(--text)}
+  .foot nav{display:flex;gap:18px}
+
+  @media (max-width:860px){
+    .grid{grid-template-columns:1fr 1fr}
+    .about{grid-template-columns:1fr;padding:26px}
+  }
+  @media (max-width:620px){
+    .nav ul{display:none}
+    .hero{padding:64px 0 44px}
+    .grid{grid-template-columns:1fr}
+    section{padding:44px 0}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="#top"><span class="mark">lll</span> lll.vc.ci</a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="#work">Work</a></li>
+        <li><a href="#about">About</a></li>
+        <li><a href="#contact">Contact</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+  <div class="wrap hero">
+    <span class="pill"><span class="dot"></span> Online — served by GitHub Pages</span>
+    <h1>A small site for <em>small tools</em>.</h1>
+    <p class="lede">
+      lll.vc.ci is a quiet corner of the web for little utilities, short notes and
+      experiments that were useful enough to keep. No trackers, no pop-ups, nothing
+      heavy — just static pages that load instantly.
+    </p>
+    <div class="cta">
+      <a class="btn primary" href="#work">See what's here</a>
+      <a class="btn" href="#about">About this site</a>
+    </div>
+  </div>
+
+  <section id="work">
+    <div class="wrap">
+      <p class="kicker">What's here</p>
+      <h2>A few things, kept simple</h2>
+      <div class="grid">
+        <article class="card">
+          <div class="icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h10M4 17h13"/></svg>
+          </div>
+          <h3>Notes</h3>
+          <p>Short write-ups on things worth remembering — commands, fixes, and the occasional rabbit hole.</p>
+          <div class="meta"><span class="tag">Markdown</span><span class="tag">ongoing</span></div>
+        </article>
+
+        <article class="card">
+          <div class="icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L4 17v3h3l5.3-5.3a4 4 0 0 0 5.4-5.4l-2.4 2.4-2.3-2.3 2.4-2.4z"/></svg>
+          </div>
+          <h3>Tools</h3>
+          <p>Tiny browser utilities that do one thing well and run entirely on the page.</p>
+          <div class="meta"><span class="tag">HTML</span><span class="tag">offline-friendly</span></div>
+        </article>
+
+        <article class="card">
+          <div class="icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M12 3v18M3 12h18"/><circle cx="12" cy="12" r="9"/></svg>
+          </div>
+          <h3>Experiments</h3>
+          <p>Half-finished ideas left in the open, because a rough demo beats a perfect plan.</p>
+          <div class="meta"><span class="tag">drafts</span><span class="tag">unpolished</span></div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="about">
+    <div class="wrap">
+      <p class="kicker">About</p>
+      <h2>Why this exists</h2>
+      <div class="about">
+        <div>
+          <p>
+            Most of the web got heavier. This site goes the other way: one HTML file,
+            hand-written CSS, and no build step. It should render the same in five years
+            as it does today.
+          </p>
+          <p>
+            It is hosted on GitHub Pages and reachable on its own domain, so there is no
+            platform to log into and nothing to keep alive besides a repository.
+          </p>
+        </div>
+        <ul class="facts">
+          <li><span>Domain</span><span>lll.vc.ci</span></li>
+          <li><span>Hosting</span><span>GitHub Pages</span></li>
+          <li><span>Stack</span><span>Static HTML + CSS</span></li>
+          <li><span>Tracking</span><span>None</span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer id="contact">
+  <div class="wrap foot">
+    <span>© <span id="y">2026</span> lll.vc.ci</span>
+    <nav aria-label="Footer">
+      <a href="#top">Top</a>
+      <a href="#work">Work</a>
+      <a href="#about">About</a>
+    </nav>
+  </div>
+</footer>
+
+<script>document.getElementById('y').textContent = new Date().getFullYear();</script>
+</body>
+</html>
