@@ -831,7 +831,7 @@
           var avg = samples.reduce(function (a, b) { return a + b; }, 0) / samples.length;
           var max = Math.max.apply(null, samples);
           results.push({ name: n.name, min: min, avg: avg, jitter: max - min, n: samples.length });
-          ui.val.innerHTML = "<b>" + Math.round(min) + "</b> / " + Math.round(avg) + " ms";
+          ui.val.innerHTML = "min <b>" + Math.round(min) + "</b> · avg <b>" + Math.round(avg) + "</b> ms";
           var cls = avg > 400 ? "bad" : avg > 150 ? "warn" : "";
           ui.fill.className = cls;
           ui.fill.style.width = Math.max(6, Math.min(100, 100 - (Math.log10(Math.max(avg, 1)) / Math.log10(1500)) * 100)) + "%";
