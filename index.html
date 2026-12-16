@@ -195,7 +195,7 @@
       </div>
     </div>
     <div class="spacer"></div>
-    <button class="ghost" id="themeBtn" title="Toggle light / dark">🌙 <span id="themeTxt">Dark</span></button>
+    <button class="ghost" id="themeBtn" title="Toggle light / dark"><span id="themeIcon">🌙</span><span id="themeTxt">Dark</span></button>
   </header>
 
   <section class="hero" aria-live="polite">
@@ -295,7 +295,7 @@
   function applyTheme(t) {
     root.setAttribute("data-theme", t);
     $("#themeTxt").textContent = t === "dark" ? "Dark" : "Light";
-    $("#themeBtn").firstChild.nodeValue = t === "dark" ? "🌙 " : "☀️ ";
+    $("#themeIcon").textContent = t === "dark" ? "🌙" : "☀️";
     try { localStorage.setItem("lll-theme", t); } catch (e) {}
   }
   (function initTheme() {
