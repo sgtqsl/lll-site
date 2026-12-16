@@ -1,560 +1,940 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>lll.vc.ci — Online Toolbox</title>
-<meta name="description" content="A small collection of everyday web tools — JSON formatter, Base64 and URL codecs, timestamp converter, password and UUID generator. Everything runs in your browser.">
-<meta name="theme-color" content="#0b0c0e">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23111'/%3E%3Cpath d='M10 11h12M10 16h8M10 21h12' stroke='%23fff' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E">
+<title>lll.vc.ci — IP &amp; Device Self-Check</title>
+<meta name="description" content="Check your public IP, network location, browser, screen, WebRTC and latency — everything runs in your browser.">
+<meta name="theme-color" content="#0b0d10">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230f766e'/%3E%3Cpath d='M16 22a2 2 0 100-4 2 2 0 000 4z' fill='%23fff'/%3E%3Cpath d='M16 11a7 7 0 017 7M16 11a7 7 0 00-7 7' stroke='%23fff' stroke-width='2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
 <style>
   :root{
-    --bg:#fafafb; --surface:#ffffff; --surface-2:#f3f4f6;
-    --text:#12131a; --muted:#5f636f; --line:#e5e6ea;
-    --accent:#4a5bd7; --accent-2:#8b5cf6; --accent-soft:rgba(74,91,215,.10);
-    --ok:#0f9d58; --ok-soft:rgba(15,157,88,.10);
-    --bad:#d93025; --bad-soft:rgba(217,48,37,.10);
-    --shadow:0 1px 2px rgba(16,18,24,.05), 0 10px 28px -16px rgba(16,18,24,.22);
-    --radius:16px; --max:1080px;
-    --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+    --bg:#0b0d10;
+    --bg-grad:radial-gradient(1200px 600px at 12% -10%, rgba(94,234,212,.10), transparent 60%), radial-gradient(900px 500px at 92% 0%, rgba(96,165,250,.10), transparent 55%);
+    --card:#12161c;
+    --card-2:#161b22;
+    --border:#242c37;
+    --text:#e8edf3;
+    --muted:#8d99a8;
+    --accent:#5eead4;
+    --accent-2:#7dd3fc;
+    --ok:#34d399;
+    --warn:#fbbf24;
+    --bad:#f87171;
+    --chip:#1b222b;
+    --shadow:0 18px 40px -24px rgba(0,0,0,.9);
   }
-  html[data-theme="dark"]{
-    --bg:#0a0b0f; --surface:#12141a; --surface-2:#191c23;
-    --text:#e9eaee; --muted:#9aa0ad; --line:#23262e;
-    --accent:#9aa6ff; --accent-2:#c4a6ff; --accent-soft:rgba(154,166,255,.12);
-    --ok:#4ade80; --ok-soft:rgba(74,222,128,.12);
-    --bad:#ff8a80; --bad-soft:rgba(255,138,128,.12);
-    --shadow:0 1px 2px rgba(0,0,0,.45), 0 14px 34px -18px rgba(0,0,0,.85);
+  html[data-theme="light"]{
+    --bg:#f4f6f9;
+    --bg-grad:radial-gradient(1200px 600px at 12% -10%, rgba(13,148,136,.10), transparent 60%), radial-gradient(900px 500px at 92% 0%, rgba(37,99,235,.08), transparent 55%);
+    --card:#ffffff;
+    --card-2:#f8fafc;
+    --border:#e3e8ef;
+    --text:#101828;
+    --muted:#667085;
+    --accent:#0d9488;
+    --accent-2:#2563eb;
+    --chip:#eef2f7;
+    --shadow:0 18px 40px -28px rgba(16,24,40,.35);
   }
   *{box-sizing:border-box}
-  html{scroll-behavior:smooth}
+  html,body{margin:0;padding:0}
   body{
-    margin:0;background:var(--bg);color:var(--text);
-    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
-    font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased;
+    background:var(--bg);
+    background-image:var(--bg-grad);
+    background-attachment:fixed;
+    color:var(--text);
+    font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue","Noto Sans SC",sans-serif;
+    font-size:15px;
+    line-height:1.55;
+    -webkit-font-smoothing:antialiased;
+    min-height:100vh;
   }
-  a{color:inherit;text-decoration:none}
-  .wrap{max-width:var(--max);margin:0 auto;padding:0 24px}
+  a{color:var(--accent-2);text-decoration:none}
+  a:hover{text-decoration:underline}
+  .wrap{max-width:1120px;margin:0 auto;padding:22px 20px 56px}
 
-  header{
-    position:sticky;top:0;z-index:20;
-    background:var(--bg);background:color-mix(in srgb, var(--bg) 84%, transparent);
-    backdrop-filter:saturate(140%) blur(12px);border-bottom:1px solid var(--line);
+  /* header */
+  header.top{display:flex;align-items:center;gap:14px;padding:6px 0 20px}
+  .brand{display:flex;align-items:center;gap:12px;min-width:0}
+  .logo{
+    width:42px;height:42px;border-radius:12px;flex:0 0 auto;
+    background:linear-gradient(140deg,var(--accent),var(--accent-2));
+    display:grid;place-items:center;font-size:20px;
+    box-shadow:0 8px 22px -12px rgba(94,234,212,.8);
   }
-  .nav{display:flex;align-items:center;justify-content:space-between;gap:16px;height:64px}
-  .brand{display:flex;align-items:center;gap:10px;font-weight:650;letter-spacing:-.01em}
-  .mark{
-    width:28px;height:28px;border-radius:9px;display:grid;place-items:center;
-    background:linear-gradient(140deg,var(--accent),var(--accent-2));color:#fff;font-size:13px;font-weight:700;
+  .brand h1{font-size:17px;margin:0;letter-spacing:.2px;font-weight:650}
+  .brand p{margin:1px 0 0;font-size:12.5px;color:var(--muted)}
+  .spacer{flex:1}
+  .ghost{
+    appearance:none;border:1px solid var(--border);background:var(--chip);color:var(--text);
+    border-radius:10px;padding:9px 12px;font-size:13px;cursor:pointer;
+    display:inline-flex;align-items:center;gap:7px;transition:.18s border-color,.18s transform,.18s background;
+    font-family:inherit;
   }
-  .nav nav{display:flex;gap:4px}
-  .nav nav a{padding:8px 12px;border-radius:999px;font-size:14px;color:var(--muted);transition:.18s}
-  .nav nav a:hover{color:var(--text);background:var(--surface-2)}
-  .iconbtn{
-    display:inline-flex;align-items:center;justify-content:center;gap:7px;
-    height:36px;padding:0 12px;border-radius:10px;border:1px solid var(--line);
-    background:var(--surface);color:var(--muted);font:inherit;font-size:13.5px;cursor:pointer;
-    transition:.18s;
-  }
-  .iconbtn:hover{color:var(--text);border-color:color-mix(in srgb, var(--accent) 40%, var(--line))}
-  .iconbtn svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+  .ghost:hover{border-color:var(--accent);transform:translateY(-1px)}
+  .ghost:active{transform:translateY(0)}
+  .ghost:disabled{opacity:.55;cursor:not-allowed;transform:none}
 
-  .hero{padding:56px 0 30px}
-  .eyebrow{
-    display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);
-    border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 13px;
+  /* hero */
+  .hero{
+    background:linear-gradient(160deg,var(--card),var(--card-2));
+    border:1px solid var(--border);border-radius:20px;
+    padding:26px 26px 22px;box-shadow:var(--shadow);position:relative;overflow:hidden;
   }
-  .live{width:7px;height:7px;border-radius:50%;background:#22c55e;box-shadow:0 0 0 3px rgba(34,197,94,.16)}
-  h1{margin:18px 0 12px;font-weight:680;letter-spacing:-.03em;font-size:clamp(30px,5vw,46px);line-height:1.1}
-  .grad{background:linear-gradient(100deg,var(--accent),var(--accent-2));-webkit-background-clip:text;background-clip:text;color:transparent}
-  .lede{margin:0;max-width:62ch;color:var(--muted)}
+  .hero::after{
+    content:"";position:absolute;inset:auto -60px -120px auto;width:320px;height:320px;border-radius:50%;
+    background:radial-gradient(circle,rgba(94,234,212,.16),transparent 70%);pointer-events:none;
+  }
+  .hero .label{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:600}
+  .ip-line{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin:10px 0 4px}
+  .ip{font-size:clamp(24px,4.6vw,40px);font-weight:700;letter-spacing:-.5px;font-variant-numeric:tabular-nums;word-break:break-all}
+  .ip.pending{color:var(--muted);font-size:clamp(18px,3vw,24px);font-weight:500}
+  .chip{
+    font-size:11.5px;font-weight:600;padding:4px 9px;border-radius:999px;
+    background:var(--chip);border:1px solid var(--border);color:var(--muted);
+    display:inline-flex;align-items:center;gap:6px;white-space:nowrap;
+  }
+  .chip.ok{color:var(--ok);border-color:color-mix(in srgb,var(--ok) 40%,transparent)}
+  .chip.warn{color:var(--warn);border-color:color-mix(in srgb,var(--warn) 40%,transparent)}
+  .chip.bad{color:var(--bad);border-color:color-mix(in srgb,var(--bad) 40%,transparent)}
+  .dot{width:7px;height:7px;border-radius:50%;background:currentColor;display:inline-block}
+  .dot.pulse{animation:pulse 1.3s infinite}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.25}}
+  .hero .place{color:var(--muted);font-size:14px;margin-top:2px}
+  .hero .place b{color:var(--text);font-weight:600}
 
-  .tools{display:grid;grid-template-columns:1fr 1fr;gap:18px;padding:26px 0 40px}
-  .tool{
-    background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
-    padding:20px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:12px;
+  /* grid + cards */
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;margin-top:16px}
+  .card{
+    background:var(--card);border:1px solid var(--border);border-radius:16px;padding:18px 18px 14px;
+    box-shadow:var(--shadow);min-width:0;
   }
-  .tool header{position:static;background:none;border:0;backdrop-filter:none;padding:0}
-  .tool h2{margin:0;font-size:17px;font-weight:640;letter-spacing:-.01em;display:flex;align-items:center;gap:9px}
-  .tool h2 .dotm{
-    width:26px;height:26px;border-radius:8px;display:grid;place-items:center;
-    background:var(--accent-soft);color:var(--accent);flex:0 0 auto;
+  .card h2{
+    font-size:13px;margin:0 0 12px;font-weight:650;letter-spacing:.02em;
+    display:flex;align-items:center;gap:8px;color:var(--text);
   }
-  .tool h2 svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-  .tool p.hint{margin:0;color:var(--muted);font-size:13.5px}
+  .card h2 .ico{font-size:15px;line-height:1}
+  .card h2 .tag{margin-left:auto;font-size:11px;font-weight:500;color:var(--muted);letter-spacing:0}
+  dl.kv{margin:0;display:grid;grid-template-columns:auto 1fr;gap:7px 14px;font-size:13.5px}
+  dl.kv dt{color:var(--muted);white-space:nowrap}
+  dl.kv dd{margin:0;text-align:right;font-variant-numeric:tabular-nums;word-break:break-word;min-width:0}
+  dl.kv dd.mono,.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;font-size:12.5px}
+  .full{grid-column:1/-1}
+  .wide{grid-column:span 2}
+  @media(max-width:760px){.wide{grid-column:1/-1}}
 
-  textarea,input[type=text],input[type=number]{
-    width:100%;font-family:var(--mono);font-size:13.5px;color:var(--text);
-    background:var(--surface-2);border:1px solid var(--line);border-radius:11px;
-    padding:11px 12px;resize:vertical;outline:none;transition:.16s;
-  }
-  textarea:focus,input:focus{border-color:color-mix(in srgb, var(--accent) 55%, var(--line));box-shadow:0 0 0 3px var(--accent-soft)}
-  textarea{min-height:132px;line-height:1.55;white-space:pre;overflow:auto;tab-size:2}
-  label.row{display:flex;align-items:center;gap:8px;font-size:13.5px;color:var(--muted);cursor:pointer}
-  .btns{display:flex;flex-wrap:wrap;gap:8px}
-  button.act{
-    font:inherit;font-size:13.5px;font-weight:600;cursor:pointer;
-    padding:9px 14px;border-radius:10px;border:1px solid var(--line);
-    background:var(--surface);color:var(--text);transition:.16s;
-  }
-  button.act:hover{transform:translateY(-1px);border-color:color-mix(in srgb, var(--accent) 45%, var(--line))}
-  button.act.primary{background:var(--text);color:var(--bg);border-color:var(--text)}
-  button.act.small{padding:6px 10px;font-size:12.5px;font-weight:600}
-  .status{
-    font-size:12.5px;font-family:var(--mono);padding:7px 10px;border-radius:9px;
-    background:var(--surface-2);color:var(--muted);min-height:31px;display:flex;align-items:center;gap:7px;
-  }
-  .status.ok{background:var(--ok-soft);color:var(--ok)}
-  .status.bad{background:var(--bad-soft);color:var(--bad)}
-  .status:empty{display:none}
+  .note{font-size:12px;color:var(--muted);margin:10px 0 0}
+  .note.warn{color:var(--warn)}
+  .note.bad{color:var(--bad)}
 
-  .out{position:relative}
-  .out .copy{position:absolute;top:8px;right:8px}
-  .mono-out{
-    font-family:var(--mono);font-size:13.5px;background:var(--surface-2);border:1px solid var(--line);
-    border-radius:11px;padding:11px 12px;white-space:pre-wrap;word-break:break-all;min-height:44px;
-    max-height:220px;overflow:auto;line-height:1.55;
+  /* latency */
+  .lat-head{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:14px}
+  .btn-primary{
+    appearance:none;border:none;border-radius:11px;padding:10px 16px;font-size:13.5px;font-weight:650;cursor:pointer;
+    background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#04211d;
+    font-family:inherit;transition:.18s transform,.18s box-shadow;
+    box-shadow:0 10px 24px -14px rgba(94,234,212,.9);
   }
-  .kv{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;font-size:13.5px;align-items:baseline}
-  .kv dt{color:var(--muted);white-space:nowrap}
-  .kv dd{margin:0;font-family:var(--mono);word-break:break-all}
-  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-  .field{display:flex;flex-direction:column;gap:5px;font-size:12.5px;color:var(--muted)}
-  .seg{display:inline-flex;background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:3px;gap:2px}
-  .seg button{
-    font:inherit;font-size:12.5px;font-weight:600;border:0;background:transparent;color:var(--muted);
-    padding:6px 11px;border-radius:8px;cursor:pointer;transition:.16s;
+  html[data-theme="light"] .btn-primary{color:#fff}
+  .btn-primary:hover{transform:translateY(-1px)}
+  .btn-primary:disabled{opacity:.6;cursor:progress;transform:none}
+  .lat-status{font-size:12.5px;color:var(--muted)}
+  .lat-list{display:flex;flex-direction:column;gap:10px;margin-top:6px}
+  .lat-row{display:grid;grid-template-columns:132px 1fr auto;gap:12px;align-items:center;font-size:13px}
+  .lat-row .name{color:var(--text);font-weight:550;display:flex;align-items:center;gap:7px;min-width:0}
+  .lat-row .name span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .bar{height:9px;border-radius:999px;background:var(--chip);overflow:hidden;position:relative}
+  .bar i{
+    display:block;height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,var(--ok),var(--accent-2));
+    transition:width .45s cubic-bezier(.22,.61,.36,1);
   }
-  .seg button[aria-pressed="true"]{background:var(--surface);color:var(--text);box-shadow:var(--shadow)}
-  .charset{display:flex;flex-wrap:wrap;gap:12px}
-  .lenwrap{display:flex;align-items:center;gap:10px}
-  input[type=range]{flex:1;accent-color:var(--accent)}
-  .numout{font-family:var(--mono);font-size:13px;min-width:34px;text-align:right;color:var(--text)}
-  .pw-out{
-    font-family:var(--mono);font-size:15px;letter-spacing:.02em;background:var(--surface-2);
-    border:1px solid var(--line);border-radius:11px;padding:12px;word-break:break-all;min-height:46px;
-    display:flex;align-items:center;justify-content:space-between;gap:10px;
+  .bar i.warn{background:linear-gradient(90deg,var(--warn),#fb923c)}
+  .bar i.bad{background:linear-gradient(90deg,#fb7185,var(--bad))}
+  .lat-row .val{font-variant-numeric:tabular-nums;font-size:12.5px;color:var(--muted);text-align:right;min-width:104px}
+  .lat-row .val b{color:var(--text);font-weight:650}
+  @media(max-width:620px){
+    .lat-row{grid-template-columns:1fr auto;grid-template-areas:"name val" "bar bar"}
+    .lat-row .name{grid-area:name}.lat-row .val{grid-area:val}.lat-row .bar{grid-area:bar}
   }
-  .pw-out span{word-break:break-all}
-  .toast{
-    position:fixed;left:50%;bottom:26px;transform:translate(-50%,20px);opacity:0;pointer-events:none;
-    background:var(--text);color:var(--bg);font-size:13px;font-weight:600;padding:9px 16px;border-radius:999px;
-    transition:.22s;z-index:50;
-  }
-  .toast.show{opacity:1;transform:translate(-50%,0)}
 
-  footer{border-top:1px solid var(--line);padding:30px 0 48px;color:var(--muted);font-size:13.5px}
-  .foot{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:center}
-  .foot nav{display:flex;gap:16px}
-  .foot a:hover{color:var(--text)}
-
-  @media (max-width:820px){ .tools{grid-template-columns:1fr} }
-  @media (max-width:620px){
-    .nav nav{display:none}
-    .hero{padding:40px 0 22px}
-    .grid2{grid-template-columns:1fr}
+  /* webRTC */
+  .cand{display:flex;flex-direction:column;gap:6px;margin-top:4px}
+  .cand code{
+    display:block;background:var(--chip);border:1px solid var(--border);border-radius:8px;
+    padding:6px 9px;font-size:11.5px;color:var(--muted);word-break:break-all;
   }
+  .cand code b{color:var(--text);font-weight:650}
+
+  /* sources */
+  .src-list{display:flex;flex-direction:column;gap:8px;font-size:13px}
+  .src{display:flex;align-items:center;gap:9px}
+  .src .n{font-family:ui-monospace,monospace;font-size:12px;color:var(--text)}
+  .src .m{margin-left:auto;color:var(--muted);font-size:12px;text-align:right}
+  .skeleton{
+    height:11px;border-radius:6px;background:linear-gradient(90deg,var(--chip),var(--card-2),var(--chip));
+    background-size:200% 100%;animation:sh 1.2s infinite;
+  }
+  @keyframes sh{0%{background-position:200% 0}100%{background-position:-200% 0}}
+
+  footer.bottom{margin-top:26px;padding-top:18px;border-top:1px solid var(--border);display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:12.5px;color:var(--muted)}
+  footer.bottom b{color:var(--text);font-weight:600}
+  .kbd{font-family:ui-monospace,monospace;background:var(--chip);border:1px solid var(--border);border-radius:5px;padding:1px 5px;font-size:11px}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 </style>
 </head>
 <body>
+<div class="wrap">
 
-<header>
-  <div class="wrap nav">
-    <a class="brand" href="#top"><span class="mark">⎯</span> <span id="brandName">lll.vc.ci</span></a>
-    <nav aria-label="Tools">
-      <a href="#json">JSON</a>
-      <a href="#codec">Codec</a>
-      <a href="#time">Time</a>
-      <a href="#gen">Generator</a>
-    </nav>
-    <button class="iconbtn" id="themeBtn" type="button" title="Switch theme">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M19.1 4.9l-1.4 1.4M6.3 17.7l-1.4 1.4"/></svg>
-      <span id="themeLabel">Theme</span>
-    </button>
-  </div>
-</header>
-
-<main id="top">
-  <div class="wrap hero">
-    <span class="eyebrow"><span class="live"></span> Runs entirely in your browser</span>
-    <h1>A tidy box of <span class="grad">everyday tools</span>.</h1>
-    <p class="lede">
-      Format JSON, encode and decode text, convert timestamps, and generate passwords or UUIDs.
-      Nothing is uploaded and nothing is stored — every tool is plain JavaScript on this page,
-      so it keeps working offline.
-    </p>
-  </div>
-
-  <div class="wrap tools">
-
-    <!-- JSON -->
-    <section class="tool" id="json">
-      <h2><span class="dotm"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h2M16 4h2a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-2"/></svg></span>JSON</h2>
-      <p class="hint">Paste JSON, then format, minify, or just check whether it parses.</p>
-      <textarea id="jsonIn" spellcheck="false" placeholder='{"hello":"world","items":[1,2,3]}'></textarea>
-      <div class="btns">
-        <button class="act primary" data-json="format" type="button">Format</button>
-        <button class="act" data-json="minify" type="button">Minify</button>
-        <button class="act" data-json="validate" type="button">Validate</button>
-        <button class="act" data-json="copy" type="button">Copy result</button>
-        <button class="act" data-json="clear" type="button">Clear</button>
+  <header class="top">
+    <div class="brand">
+      <div class="logo">📡</div>
+      <div>
+        <h1>lll.vc.ci</h1>
+        <p>IP &amp; device self-check</p>
       </div>
-      <div class="status" id="jsonStatus"></div>
-      <div class="out"><pre class="mono-out" id="jsonOut" aria-live="polite"></pre></div>
+    </div>
+    <div class="spacer"></div>
+    <button class="ghost" id="themeBtn" title="Toggle light / dark">🌙 <span id="themeTxt">Dark</span></button>
+  </header>
+
+  <section class="hero" aria-live="polite">
+    <div class="label">Your public IP address</div>
+    <div class="ip-line">
+      <div class="ip pending" id="ipText">Checking…</div>
+      <span class="chip" id="ipTypeChip" hidden></span>
+      <span class="chip warn" id="ipSrcChip"><span class="dot pulse"></span><span id="ipSrcTxt">looking up</span></span>
+      <button class="ghost" id="copyBtn" style="padding:6px 10px;font-size:12px" title="Copy the summary">⧉ Copy</button>
+    </div>
+    <div class="place" id="placeLine">Fetching network location…</div>
+  </section>
+
+  <div class="grid">
+
+    <section class="card">
+      <h2><span class="ico">🌍</span>Network &amp; location<span class="tag" id="geoTag"></span></h2>
+      <dl class="kv" id="geoKv">
+        <dt>Country</dt><dd class="skeleton" style="width:80px;justify-self:end"></dd>
+        <dt>Region</dt><dd class="skeleton" style="width:110px;justify-self:end"></dd>
+        <dt>City</dt><dd class="skeleton" style="width:90px;justify-self:end"></dd>
+        <dt>ISP</dt><dd class="skeleton" style="width:120px;justify-self:end"></dd>
+      </dl>
+      <p class="note" id="geoNote">Location is approximate and comes from a public IP database.</p>
     </section>
 
-    <!-- Codec -->
-    <section class="tool" id="codec">
-      <h2><span class="dotm"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 8l-4 4 4 4M15 8l4 4-4 4"/></svg></span>Base64 &amp; URL</h2>
-      <p class="hint">UTF-8 safe. Pick a mode, type or paste, then encode or decode.</p>
-      <div class="seg" id="codecMode" role="group" aria-label="Codec mode">
-        <button type="button" data-mode="b64enc" aria-pressed="true">Base64 encode</button>
-        <button type="button" data-mode="b64dec" aria-pressed="false">Base64 decode</button>
-        <button type="button" data-mode="urlenc" aria-pressed="false">URL encode</button>
-        <button type="button" data-mode="urldec" aria-pressed="false">URL decode</button>
-      </div>
-      <textarea id="codecIn" spellcheck="false" placeholder="Type text here…"></textarea>
-      <div class="btns">
-        <button class="act primary" id="codecRun" type="button">Run</button>
-        <button class="act" id="codecSwap" type="button">Use result as input</button>
-        <button class="act" id="codecCopy" type="button">Copy result</button>
-      </div>
-      <div class="status" id="codecStatus"></div>
-      <div class="out"><pre class="mono-out" id="codecOut" aria-live="polite"></pre></div>
+    <section class="card">
+      <h2><span class="ico">💻</span>Device &amp; browser</h2>
+      <dl class="kv" id="devKv"></dl>
     </section>
 
-    <!-- Time -->
-    <section class="tool" id="time">
-      <h2><span class="dotm"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>Timestamp &amp; date</h2>
-      <p class="hint">Seconds or milliseconds are detected automatically. Dates are read in your local timezone.</p>
-      <div class="kv" style="margin-bottom:4px">
-        <dt>Now (s)</dt><dd id="nowSec">—</dd>
-        <dt>Now (ms)</dt><dd id="nowMs">—</dd>
-      </div>
-      <div class="grid2">
-        <label class="field">Timestamp → date
-          <input id="tsIn" type="text" inputmode="numeric" placeholder="1700000000">
-        </label>
-        <label class="field">Date → timestamp
-          <input id="dtIn" type="text" placeholder="2026-12-13T21:30">
-        </label>
-      </div>
-      <div class="btns">
-        <button class="act primary" id="tsRun" type="button">Convert</button>
-        <button class="act" id="tsNow" type="button">Fill now</button>
-        <button class="act" id="tsCopy" type="button">Copy result</button>
-      </div>
-      <div class="status" id="tsStatus"></div>
-      <div class="out"><pre class="mono-out" id="tsOut" aria-live="polite"></pre></div>
+    <section class="card">
+      <h2><span class="ico">🖥️</span>Screen &amp; viewport</h2>
+      <dl class="kv" id="scrKv"></dl>
     </section>
 
-    <!-- Generator -->
-    <section class="tool" id="gen">
-      <h2><span class="dotm"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.2 4.6 5 .7-3.6 3.5.9 5-4.5-2.4-4.5 2.4.9-5L4.8 8.3l5-.7z"/></svg></span>Password &amp; UUID</h2>
-      <p class="hint">Generated locally with the browser's crypto API. Nothing is sent anywhere.</p>
-      <div class="lenwrap">
-        <span style="font-size:13px;color:var(--muted)">Length</span>
-        <input type="range" id="pwLen" min="6" max="64" value="20" aria-label="Password length">
-        <span class="numout" id="pwLenOut">20</span>
+    <section class="card">
+      <h2><span class="ico">🗣️</span>Language &amp; time</h2>
+      <dl class="kv" id="langKv"></dl>
+    </section>
+
+    <section class="card">
+      <h2><span class="ico">⚙️</span>Hardware &amp; connection</h2>
+      <dl class="kv" id="hwKv"></dl>
+    </section>
+
+    <section class="card">
+      <h2><span class="ico">🔗</span>WebRTC<span class="tag" id="rtcTag">probing…</span></h2>
+      <dl class="kv" id="rtcKv"></dl>
+      <div class="cand" id="rtcCand"></div>
+      <p class="note">Local candidates stay on your machine; symlinks such as <span class="kbd">.local</span> are anonymised by the browser.</p>
+    </section>
+
+    <section class="card wide">
+      <h2><span class="ico">📶</span>Latency test<span class="tag">round-trip time from this browser</span></h2>
+      <div class="lat-head">
+        <button class="btn-primary" id="latBtn">Run latency test</button>
+        <span class="lat-status" id="latStatus">Not run yet — click to measure.</span>
       </div>
-      <div class="charset">
-        <label class="row"><input type="checkbox" id="csUpper" checked> A-Z</label>
-        <label class="row"><input type="checkbox" id="csLower" checked> a-z</label>
-        <label class="row"><input type="checkbox" id="csDigit" checked> 0-9</label>
-        <label class="row"><input type="checkbox" id="csSymbol" checked> !@#$</label>
-      </div>
-      <div class="pw-out"><span id="pwOut">—</span></div>
-      <div class="btns">
-        <button class="act primary" id="pwGen" type="button">New password</button>
-        <button class="act" id="pwCopy" type="button">Copy</button>
-      </div>
-      <div class="pw-out"><span id="uuidOut">—</span></div>
-      <div class="btns">
-        <button class="act" id="uuidGen" type="button">New UUID v4</button>
-        <button class="act" id="uuidCopy" type="button">Copy</button>
-      </div>
-      <div class="status" id="genStatus"></div>
+      <div class="lat-list" id="latList"></div>
+      <p class="note">Each node gets 4 timed requests after one warm-up; <b>avg</b> is the mean of the last 4. Requests are cache-busted. Nodes marked <span class="kbd">no-cors</span> only report the full round trip.</p>
+    </section>
+
+    <section class="card">
+      <h2><span class="ico">🛰️</span>Lookup sources</h2>
+      <div class="src-list" id="srcList"></div>
+      <p class="note">Queries go straight from your browser to these public APIs. They may be blocked by an ad-blocker, a VPN or a corporate proxy — the page degrades instead of failing.</p>
     </section>
 
   </div>
-</main>
 
-<footer>
-  <div class="wrap foot">
-    <span>© <span id="y">2026</span> <span id="footDomain">lll.vc.ci</span> · static, no tracking</span>
-    <nav aria-label="Footer">
-      <a href="#top">Top</a>
-      <a href="#json">JSON</a>
-      <a href="#codec">Codec</a>
-      <a href="#time">Time</a>
-      <a href="#gen">Generator</a>
-    </nav>
-  </div>
-</footer>
-
-<div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <footer class="bottom">
+    <span><b>lll.vc.ci</b> · IP &amp; device self-check</span>
+    <span>·</span>
+    <span>Nothing to install, nothing uploaded — all checks run in your browser.</span>
+    <span class="spacer"></span>
+    <span>IP lookups: ipwho.is · ipapi.co · ipify.org</span>
+  </footer>
+</div>
 
 <script>
 (function () {
   "use strict";
 
-  var $ = function (id) { return document.getElementById(id); };
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var el = function (tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text !== undefined && text !== null) e.textContent = text;
+    return e;
+  };
+  var clip = function (s, n) { s = String(s == null ? "—" : s); return s.length > n ? s.slice(0, n - 1) + "…" : s; };
+  var NA = "—";
 
   /* ---------- theme ---------- */
   var root = document.documentElement;
-  var prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
-  root.setAttribute("data-theme", prefersDark ? "dark" : "light");
-  $("themeBtn").addEventListener("click", function () {
-    var next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
-    root.setAttribute("data-theme", next);
-  });
+  function applyTheme(t) {
+    root.setAttribute("data-theme", t);
+    $("#themeTxt").textContent = t === "dark" ? "Dark" : "Light";
+    $("#themeBtn").firstChild.nodeValue = t === "dark" ? "🌙 " : "☀️ ";
+    try { localStorage.setItem("lll-theme", t); } catch (e) {}
+  }
+  (function initTheme() {
+    var saved = null;
+    try { saved = localStorage.getItem("lll-theme"); } catch (e) {}
+    if (!saved) saved = window.matchMedia && matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+    applyTheme(saved);
+    $("#themeBtn").addEventListener("click", function () {
+      applyTheme(root.getAttribute("data-theme") === "dark" ? "light" : "dark");
+    });
+  })();
 
-  /* ---------- toast ---------- */
-  var toastTimer = null;
-  function toast(msg) {
-    var t = $("toast");
-    t.textContent = msg;
-    t.classList.add("show");
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(function () { t.classList.remove("show"); }, 1400);
+  /* ---------- helpers ---------- */
+  function rows(target, list) {
+    target.innerHTML = "";
+    list.forEach(function (pair) {
+      if (!pair) return;
+      var dt = el("dt", null, pair[0]);
+      var dd = el("dd", pair[2] || null, pair[1] == null || pair[1] === "" ? NA : pair[1]);
+      if (pair[3]) dd.title = pair[3];
+      target.appendChild(dt);
+      target.appendChild(dd);
+    });
+  }
+  function fmtNum(n, d) {
+    if (n == null || isNaN(n)) return NA;
+    return Number(n).toFixed(d == null ? 0 : d);
+  }
+  function fmtBytes(b) {
+    if (b == null || isNaN(b)) return NA;
+    var u = ["B", "KB", "MB", "GB", "TB"], i = 0;
+    while (b >= 1024 && i < u.length - 1) { b /= 1024; i++; }
+    return (i === 0 ? b : b.toFixed(b < 10 ? 1 : 0)) + " " + u[i];
+  }
+  function withTimeout(promise, ms, label) {
+    return new Promise(function (resolve, reject) {
+      var done = false;
+      var t = setTimeout(function () {
+        if (!done) { done = true; reject(new Error((label || "request") + " timed out after " + ms + " ms")); }
+      }, ms);
+      promise.then(function (v) { if (!done) { done = true; clearTimeout(t); resolve(v); } },
+                   function (e) { if (!done) { done = true; clearTimeout(t); reject(e); } });
+    });
+  }
+  function getJSON(url, ms) {
+    return withTimeout(
+      fetch(url, { cache: "no-store", headers: { Accept: "application/json" }, referrerPolicy: "no-referrer" })
+        .then(function (r) {
+          if (!r.ok) throw new Error("HTTP " + r.status);
+          return r.json();
+        }),
+      ms || 7000, url
+    );
   }
 
-  function copyText(text, label) {
-    if (!text) { toast("Nothing to copy"); return; }
-    var done = function () { toast((label || "Copied") + " to clipboard"); };
-    var fallback = function () {
-      var ta = document.createElement("textarea");
-      ta.value = text;
-      ta.setAttribute("readonly", "");
-      ta.style.position = "fixed";
-      ta.style.opacity = "0";
-      document.body.appendChild(ta);
-      ta.select();
-      try { document.execCommand("copy"); done(); } catch (e) { toast("Copy failed — select manually"); }
-      document.body.removeChild(ta);
-    };
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(text).then(done, fallback);
+  /* ---------- lookup sources ---------- */
+  var sources = [];
+  var srcListEl = $("#srcList");
+  function addSource(name) {
+    var s = { name: name, state: "pending", msg: "waiting", host: "" };
+    try { s.host = new URL(name).host; } catch (e) { s.host = name; }
+    sources.push(s);
+    renderSources();
+    return s;
+  }
+  function setSource(s, state, msg) { s.state = state; s.msg = msg || ""; renderSources(); }
+  function renderSources() {
+    srcListEl.innerHTML = "";
+    sources.forEach(function (s) {
+      var row = el("div", "src");
+      var dot = el("span", "chip " + (s.state === "ok" ? "ok" : s.state === "failed" ? "bad" : s.state === "warn" ? "warn" : ""), "");
+      dot.style.padding = "0";
+      dot.style.border = "0";
+      dot.style.background = "transparent";
+      dot.innerHTML = '<span class="dot' + (s.state === "pending" ? " pulse" : "") + '" style="color:' +
+        (s.state === "ok" ? "var(--ok)" : s.state === "failed" ? "var(--bad)" : s.state === "warn" ? "var(--warn)" : "var(--muted)") + '"></span>';
+      var n = el("span", "n", s.host || s.name);
+      var m = el("span", "m", s.msg);
+      row.appendChild(dot); row.appendChild(n); row.appendChild(m);
+      srcListEl.appendChild(row);
+    });
+  }
+
+  /* ---------- geo / IP ---------- */
+  var geo = null;
+  var ipInfo = { ip: null, v4: null, v6: null, source: null };
+
+  var srcIpwho = addSource("https://ipwho.is/");
+  var srcIpapi = addSource("https://ipapi.co/json/");
+  var srcIpify4 = addSource("https://api4.ipify.org?format=json");
+  var srcIpify6 = addSource("https://api6.ipify.org?format=json");
+
+  function loadIpwho() {
+    return getJSON("https://ipwho.is/", 7000).then(function (d) {
+      if (!d || d.success === false) throw new Error((d && d.message) || "lookup refused");
+      setSource(srcIpwho, "ok", (d.country_code || "") + (d.city ? " · " + d.city : ""));
+      return d;
+    }).catch(function (e) { setSource(srcIpwho, "failed", clip(e.message, 46)); return null; });
+  }
+  function loadIpapi() {
+    return getJSON("https://ipapi.co/json/", 7000).then(function (d) {
+      if (!d || d.error) throw new Error((d && d.reason) || "lookup refused");
+      setSource(srcIpapi, "ok", (d.country_code || "") + (d.city ? " · " + d.city : ""));
+      return d;
+    }).catch(function (e) { setSource(srcIpapi, "failed", clip(e.message, 46)); return null; });
+  }
+  function loadIpify(url, src, label) {
+    return getJSON(url, 6000).then(function (d) {
+      if (!d || !d.ip) throw new Error("no address in reply");
+      setSource(src, "ok", d.ip);
+      return d.ip;
+    }).catch(function (e) { setSource(src, "failed", clip(e.message, 46)); return null; });
+  }
+
+  function normalize(ipwho, ipapi) {
+    if (ipwho) {
+      var conn = ipwho.connection || {};
+      return {
+        ip: ipwho.ip,
+        type: ipwho.type || (/:/.test(ipwho.ip || "") ? "IPv6" : "IPv4"),
+        country: ipwho.country, cc: ipwho.country_code,
+        flag: (ipwho.flag && ipwho.flag.emoji) || "",
+        region: [ipwho.region, ipwho.region_code].filter(Boolean).join(" · "),
+        city: ipwho.city,
+        postal: ipwho.postal,
+        lat: ipwho.latitude, lon: ipwho.longitude,
+        isp: conn.isp, org: conn.org, asn: conn.asn, domain: conn.domain,
+        tz: (ipwho.timezone && ipwho.timezone.id) || null,
+        tzUtc: ipwho.timezone && ipwho.timezone.utc,
+        continent: ipwho.continent,
+        via: "ipwho.is"
+      };
+    }
+    if (ipapi) {
+      return {
+        ip: ipapi.ip,
+        type: ipapi.version || (/:/.test(ipapi.ip || "") ? "IPv6" : "IPv4"),
+        country: ipapi.country_name, cc: ipapi.country_code, flag: "",
+        region: [ipapi.region, ipapi.region_code].filter(Boolean).join(" · "),
+        city: ipapi.city,
+        postal: ipapi.postal,
+        lat: ipapi.latitude, lon: ipapi.longitude,
+        isp: ipapi.org, org: ipapi.org, asn: ipapi.asn, domain: null,
+        tz: ipapi.timezone, tzUtc: ipapi.utc_offset,
+        continent: ipapi.continent_code,
+        via: "ipapi.co"
+      };
+    }
+    return null;
+  }
+
+  var geoResolved = false;
+  function paintHero() {
+    var ipText = $("#ipText");
+    var ip = ipInfo.ip || ipInfo.v4 || ipInfo.v6;
+    if (ip) {
+      ipText.textContent = ip;
+      ipText.classList.remove("pending");
+    } else if (geoResolved) {
+      ipText.textContent = "Address unavailable";
+      ipText.classList.add("pending");
+    }
+
+    var chip = $("#ipTypeChip");
+    if (geo && ip) {
+      chip.hidden = false;
+      chip.className = "chip ok";
+      chip.innerHTML = '<span class="dot"></span>' + (geo.type || "IP");
     } else {
-      fallback();
+      chip.hidden = true;
+    }
+
+    var sc = $("#ipSrcChip");
+    if (geo) {
+      sc.className = "chip ok";
+      sc.innerHTML = '<span class="dot"></span>';
+      sc.appendChild(el("span", null, "via " + geo.via));
+    } else if (geoResolved) {
+      sc.className = "chip warn";
+      sc.innerHTML = '<span class="dot"></span>';
+      sc.appendChild(el("span", null, ipInfo.ip || ipInfo.v4 ? "address only, no location" : "lookup blocked"));
+    }
+
+    var place = $("#placeLine");
+    if (geo) {
+      place.innerHTML = "";
+      var flag = geo.flag ? geo.flag + " " : "";
+      place.appendChild(document.createTextNode(flag));
+      var b = el("b", null, [geo.city, geo.region && geo.region.split(" · ")[0], geo.country].filter(Boolean).join(", ") || "Unknown location");
+      place.appendChild(b);
+      if (geo.isp) place.appendChild(document.createTextNode(" · " + geo.isp));
+    } else if (geoResolved) {
+      place.textContent = "Location lookup did not answer — see “Lookup sources” below.";
     }
   }
 
-  /* ---------- JSON ---------- */
-  var jsonIn = $("jsonIn"), jsonOut = $("jsonOut"), jsonStatus = $("jsonStatus");
-
-  function setStatus(el, kind, msg) {
-    el.className = "status" + (kind ? " " + kind : "");
-    el.textContent = msg || "";
+  function paintGeo() {
+    var kv = $("#geoKv");
+    if (!geo) {
+      rows(kv, [["Status", "unavailable"], ["Public IP", ipInfo.ip || ipInfo.v4 || "blocked"],
+        ["IPv4", ipInfo.v4], ["IPv6", ipInfo.v6 || "none / not routed"]]);
+      $("#geoNote").className = "note warn";
+      $("#geoNote").textContent = "No geolocation API answered. Your IP Lookups may be blocked by an extension, DNS filter or proxy. Try an incognito window or another network.";
+      $("#geoTag").textContent = "degraded";
+      return;
+    }
+    var tzRow = geo.tz ? [geo.tz, geo.tzUtc ? geo.tzUtc : "", "mono"] : ["Time zone", "unknown"];
+    var list = [
+      ["Country", (geo.flag ? geo.flag + " " : "") + (geo.country || NA) + (geo.cc ? " (" + geo.cc + ")" : "")],
+      ["Region", geo.region || NA],
+      ["City", geo.city || NA],
+      ["Postal code", geo.postal || NA],
+      ["Coordinates", (geo.lat != null && geo.lon != null) ? fmtNum(geo.lat, 3) + ", " + fmtNum(geo.lon, 3) : NA],
+      ["ISP", geo.isp || NA],
+      ["Organisation", geo.org || NA],
+      ["ASN", geo.asn ? "AS" + String(geo.asn).replace(/^AS/i, "") : NA],
+      ["Domain", geo.domain || NA],
+      ["IP version", geo.type || NA],
+      ["IPv4", ipInfo.v4 || (geo.type === "IPv4" ? geo.ip : NA)],
+      ["IPv6", ipInfo.v6 || (geo.type === "IPv6" ? geo.ip : "none / not routed")],
+      ["Time zone", geo.tz || NA, "mono"]
+    ];
+    if (geo.tzUtc) list.push(["UTC offset", geo.tzUtc, "mono"]);
+    rows(kv, list);
+    $("#geoTag").textContent = geo.via;
+    $("#geoNote").className = "note";
+    $("#geoNote").textContent = "Approximate, from a public IP database (" + geo.via + "). VPNs, CGNAT and mobile carriers can report a nearby city rather than yours.";
   }
 
-  function parseJson() {
-    var raw = jsonIn.value;
-    if (!raw.trim()) { throw new Error("Input is empty"); }
-    return JSON.parse(raw);
-  }
-
-  document.querySelectorAll("[data-json]").forEach(function (btn) {
-    btn.addEventListener("click", function () {
-      var act = btn.getAttribute("data-json");
-      try {
-        if (act === "format") {
-          jsonOut.textContent = JSON.stringify(parseJson(), null, 2);
-          setStatus(jsonStatus, "ok", "Valid JSON · formatted with 2-space indent");
-        } else if (act === "minify") {
-          jsonOut.textContent = JSON.stringify(parseJson());
-          setStatus(jsonStatus, "ok", "Valid JSON · minified");
-        } else if (act === "validate") {
-          var v = parseJson();
-          var count = Array.isArray(v) ? v.length + " items" : (v && typeof v === "object" ? Object.keys(v).length + " keys" : typeof v);
-          setStatus(jsonStatus, "ok", "Valid JSON · " + count);
-          jsonOut.textContent = "";
-        } else if (act === "copy") {
-          copyText(jsonOut.textContent, "Result");
-        } else if (act === "clear") {
-          jsonIn.value = "";
-          jsonOut.textContent = "";
-          setStatus(jsonStatus, "", "");
-        }
-      } catch (e) {
-        setStatus(jsonStatus, "bad", "Invalid JSON · " + e.message);
-        if (act === "format" || act === "minify") { jsonOut.textContent = ""; }
+  /* ---------- device ---------- */
+  function parseUA(ua) {
+    var out = { os: "Unknown", osVer: "", browser: "Unknown", ver: "", engine: "Unknown", mobile: false, tablet: false };
+    var osList = [
+      [/Windows NT 10\.0/, "Windows 10 / 11"],
+      [/Windows NT 6\.3/, "Windows 8.1"],
+      [/Windows NT 6\.2/, "Windows 8"],
+      [/Windows NT 6\.1/, "Windows 7"],
+      [/Android[ \/]([\d.]+)/, "Android"],
+      [/(iPhone|iPad|iPod)/, "iOS"],
+      [/Mac OS X ([\d_]+)/, "macOS"],
+      [/CrOS/, "ChromeOS"],
+      [/FreeBSD/, "FreeBSD"],
+      [/Linux/, "Linux"]
+    ];
+    for (var i = 0; i < osList.length; i++) {
+      var m = ua.match(osList[i][0]);
+      if (m) {
+        out.os = osList[i][1];
+        if (m[1] && /Android|Mac OS X/.test(osList[i][0].source)) out.osVer = m[1].replace(/_/g, ".");
+        break;
       }
+    }
+    var brList = [
+      [/Edg(?:e|A|iOS)?\/([\d.]+)/, "Edge"],
+      [/OPR\/([\d.]+)/, "Opera"],
+      [/SamsungBrowser\/([\d.]+)/, "Samsung Internet"],
+      [/YaBrowser\/([\d.]+)/, "Yandex"],
+      [/Firefox\/([\d.]+)/, "Firefox"],
+      [/FxiOS\/([\d.]+)/, "Firefox iOS"],
+      [/CriOS\/([\d.]+)/, "Chrome iOS"],
+      [/Chrome\/([\d.]+)/, "Chrome"],
+      [/Version\/([\d.]+).*Safari/, "Safari"],
+      [/MSIE ([\d.]+)/, "Internet Explorer"]
+    ];
+    for (var j = 0; j < brList.length; j++) {
+      var b = ua.match(brList[j][0]);
+      if (b) { out.browser = brList[j][1]; out.ver = b[1] || ""; break; }
+    }
+    if (/AppleWebKit/.test(ua)) {
+      if (/Firefox|FxiOS/.test(ua)) out.engine = "Gecko";
+      else if (/Chrome|CriOS|Edg|OPR|Samsung/.test(ua)) out.engine = "Blink";
+      else out.engine = "WebKit";
+    } else if (/Gecko\//.test(ua)) out.engine = "Gecko";
+    else if (/Trident/.test(ua)) out.engine = "Trident";
+    out.mobile = /Mobi|Android|iPhone/.test(ua);
+    out.tablet = /iPad|Tablet/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+    return out;
+  }
+
+  function paintDevice() {
+    var u = navigator.userAgent || "";
+    var p = parseUA(u);
+    var list = [
+      ["Operating system", p.os + (p.osVer ? " " + p.osVer : "")],
+      ["Device class", p.tablet ? "Tablet" : p.mobile ? "Phone / mobile" : "Desktop"],
+      ["Browser", p.browser + (p.ver ? " " + p.ver.split(".").slice(0, 2).join(".") : "")],
+      ["Engine", p.engine],
+      ["Platform", navigator.platform || NA],
+      ["Touch points", String(navigator.maxTouchPoints || 0)],
+      ["Cookies", navigator.cookieEnabled ? "enabled" : "disabled"],
+      ["Do Not Track", navigator.doNotTrack || "not set"]
+    ];
+    rows($("#devKv"), list);
+    var uaDt = el("dt", null, "User-Agent");
+    var uaDd = el("dd", "mono", u);
+    uaDd.style.textAlign = "left";
+    uaDd.style.fontSize = "11px";
+    uaDd.style.gridColumn = "1 / -1";
+    uaDd.title = u;
+    uaDt.style.gridColumn = "1 / -1";
+    $("#devKv").appendChild(uaDt);
+    $("#devKv").appendChild(uaDd);
+
+    // high-entropy client hints
+    try {
+      var uad = navigator.userAgentData;
+      if (uad && uad.getHighEntropyValues) {
+        uad.getHighEntropyValues(["platform", "platformVersion", "architecture", "bitness", "model", "fullVersionList"])
+          .then(function (h) {
+            var brand = (h.fullVersionList || []).filter(function (b) { return !/Not.A.Brand/i.test(b.brand); })
+              .map(function (b) { return b.brand + " " + b.version.split(".")[0]; }).join(", ");
+            var extra = [];
+            if (brand) extra.push(["Brands (client hints)", brand]);
+            if (h.platform) extra.push(["Platform (hints)", h.platform + (h.platformVersion ? " " + h.platformVersion : "")]);
+            if (h.architecture) extra.push(["Architecture", h.architecture + (h.bitness ? " · " + h.bitness + "-bit" : "")]);
+            if (h.model) extra.push(["Model", h.model]);
+            if (extra.length) {
+              var dl = $("#devKv");
+              extra.forEach(function (pair) {
+                dl.appendChild(el("dt", null, pair[0]));
+                dl.appendChild(el("dd", null, pair[1]));
+              });
+            }
+          }).catch(function () {});
+      }
+    } catch (e) {}
+  }
+
+  function paintScreen() {
+    var dpr = window.devicePixelRatio || 1;
+    var list = [
+      ["Screen", screen.width + " × " + screen.height + " px"],
+      ["Usable screen", screen.availWidth + " × " + screen.availHeight + " px"],
+      ["CSS viewport", window.innerWidth + " × " + window.innerHeight + " px", "mono"],
+      ["Device pixel ratio", String(dpr)],
+      ["Physical pixels", Math.round(window.innerWidth * dpr) + " × " + Math.round(window.innerHeight * dpr) + " px"],
+      ["Colour depth", (screen.colorDepth || 0) + "-bit"],
+      ["Orientation", (screen.orientation && screen.orientation.type) || (window.innerWidth > window.innerHeight ? "landscape" : "portrait")],
+      ["Colour scheme", matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light / no preference"]
+    ];
+    rows($("#scrKv"), list);
+  }
+
+  var clockTimer = null;
+  function paintLang() {
+    var tz = "unknown";
+    try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || "unknown"; } catch (e) {}
+    var off = -new Date().getTimezoneOffset();
+    var offStr = (off >= 0 ? "+" : "−") + String(Math.floor(Math.abs(off) / 60)).padStart(2, "0") + ":" + String(Math.abs(off) % 60).padStart(2, "0");
+    var list = [
+      ["Language", navigator.language || NA],
+      ["Languages", (navigator.languages || []).join(", ") || NA],
+      ["Time zone", tz, "mono"],
+      ["UTC offset", offStr + " (UTC" + offStr + ")", "mono"],
+      ["Local time", "", "mono"]
+    ];
+    rows($("#langKv"), list);
+    var dds = $("#langKv").querySelectorAll("dd");
+    var target = dds[dds.length - 1];
+    function tick() {
+      var d = new Date();
+      target.textContent = d.toLocaleString(undefined, { hour12: false }) + " · " + d.toLocaleTimeString(undefined, { hour12: false, timeZoneName: "short" }).replace(/^.*?\s/, "");
+      target.textContent = d.toLocaleString(undefined, { hour12: false });
+    }
+    tick();
+    if (clockTimer) clearInterval(clockTimer);
+    clockTimer = setInterval(tick, 1000);
+  }
+
+  function paintHardware() {
+    var c = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+    var list = [
+      ["CPU threads", navigator.hardwareConcurrency ? navigator.hardwareConcurrency + " logical cores" : "not exposed"],
+      ["Device memory", navigator.deviceMemory ? "≈ " + navigator.deviceMemory + " GB" : "not exposed"],
+      ["Network type", c ? (c.effectiveType ? c.effectiveType.toUpperCase() : "unknown") : "not exposed"],
+      ["Downlink", c && c.downlink != null ? "≈ " + c.downlink + " Mbit/s" : "not exposed"],
+      ["RTT estimate", c && c.rtt != null ? "≈ " + c.rtt + " ms" : "not exposed"],
+      ["Data saver", c && c.saveData != null ? (c.saveData ? "on" : "off") : "not exposed"],
+      ["Online", navigator.onLine ? "yes" : "no"],
+      ["PDF viewer", navigator.pdfViewerEnabled ? "built in" : "no"]
+    ];
+    rows($("#hwKv"), list);
+    // storage quota
+    if (navigator.storage && navigator.storage.estimate) {
+      navigator.storage.estimate().then(function (q) {
+        if (!q || q.quota == null) return;
+        $("#hwKv").appendChild(el("dt", null, "Storage quota"));
+        $("#hwKv").appendChild(el("dd", null, fmtBytes(q.quota) + (q.usage ? " · " + fmtBytes(q.usage) + " used" : "")));
+      }).catch(function () {});
+    }
+  }
+
+  /* ---------- WebRTC ---------- */
+  function probeWebRTC() {
+    var kv = $("#rtcKv"), tag = $("#rtcTag"), candBox = $("#rtcCand");
+    if (!window.RTCPeerConnection) {
+      rows(kv, [["Support", "no RTCPeerConnection"], ["Status", "unavailable"]]);
+      tag.textContent = "unsupported";
+      return;
+    }
+    rows(kv, [["Status", "gathering candidates…", "warn"]]);
+    var t0 = performance.now();
+    var seen = [];
+    var pc = new RTCPeerConnection({
+      iceServers: [{ urls: "stun:stun.cloudflare.com:3478" }, { urls: "stun:stun.l.google.com:19302" }]
     });
-  });
+    var finished = false;
 
-  /* ---------- Codec ---------- */
-  var codecIn = $("codecIn"), codecOut = $("codecOut"), codecStatus = $("codecStatus");
-  var codecMode = "b64enc";
+    function finish(reason) {
+      if (finished) return;
+      finished = true;
+      var took = Math.round(performance.now() - t0);
+      try { pc.close(); } catch (e) {}
+      var local = seen.filter(function (c) { return c.type === "host"; });
+      var srflx = seen.filter(function (c) { return c.type === "srflx" || c.type === "prflx"; });
+      var relay = seen.filter(function (c) { return c.type === "relay"; });
+      var published = srflx.length ? srflx[0].address : null;
+      rows(kv, [
+        ["Status", "candidates collected (" + reason + ")", "ok"],
+        ["Gathering time", took + " ms"],
+        ["Local addresses", local.length ? String(local.length) : "none exposed"],
+        ["Public (STUN)", published ? published : "blocked / no STUN reply"],
+        ["Relay (TURN)", relay.length ? String(relay.length) + " candidate(s)" : "none configured"],
+        ["WebRTC leak", published && local.filter(function (c) { return /^\d+\.\d+\.\d+\.\d+$/.test(c.address) && !/^(0\.|127\.)/.test(c.address); }).length
+          ? "host IP visible to STUN" : "host IP hidden (mDNS)"]
+      ]);
+      tag.textContent = reason === "timeout" ? "partial" : "ready";
+      candBox.innerHTML = "";
+      var show = seen.slice(0, 6);
+      show.forEach(function (c) {
+        var code = el("code");
+        code.appendChild(el("b", null, c.type));
+        code.appendChild(document.createTextNode("  " + c.address + ":" + c.port + "  ·  " + (c.protocol || "").toUpperCase()));
+        candBox.appendChild(code);
+      });
+      if (seen.length > show.length) candBox.appendChild(el("code", null, "… " + (seen.length - show.length) + " more"));
+      if (!seen.length) candBox.appendChild(el("code", null, "No ICE candidates — WebRTC may be disabled by policy or an extension."));
+    }
 
-  document.querySelectorAll("#codecMode button").forEach(function (b) {
-    b.addEventListener("click", function () {
-      codecMode = b.getAttribute("data-mode");
-      document.querySelectorAll("#codecMode button").forEach(function (x) {
-        x.setAttribute("aria-pressed", x === b ? "true" : "false");
+    pc.onicecandidate = function (ev) {
+      if (!ev.candidate) { finish("complete"); return; }
+      var parts = ev.candidate.candidate.split(" ");
+      seen.push({
+        type: ev.candidate.type || parts[7] || "host",
+        address: ev.candidate.address || parts[4],
+        port: ev.candidate.port || parts[5],
+        protocol: ev.candidate.protocol || parts[2]
+      });
+      tag.textContent = seen.length + " found";
+    };
+    pc.onicegatheringstatechange = function () {
+      if (pc.iceGatheringState === "complete") finish("complete");
+    };
+    try {
+      pc.createDataChannel("probe");
+      pc.createOffer().then(function (o) { return pc.setLocalDescription(o); }).catch(function () { finish("offer failed"); });
+    } catch (e) { finish("error"); }
+    setTimeout(function () { finish("timeout"); }, 5000);
+  }
+
+  /* ---------- latency ---------- */
+  var NODES = [
+    { name: "Cloudflare", url: "https://cloudflare.com/cdn-cgi/trace?cb=", mode: "no-cors", note: "no-cors" },
+    { name: "GitHub API", url: "https://api.github.com/?cb=", mode: "cors", note: "cors" },
+    { name: "Google 204", url: "https://www.gstatic.com/generate_204?cb=", mode: "no-cors", note: "no-cors" },
+    { name: "jsDelivr CDN", url: "https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/package.json?cb=", mode: "cors", note: "cors" },
+    { name: "This site", url: "./index.html?cb=", mode: "same-origin", note: "same-origin" }
+  ];
+  var SAMPLES = 4;
+
+  function buildLatList() {
+    var box = $("#latList");
+    box.innerHTML = "";
+    NODES.forEach(function (n, i) {
+      var row = el("div", "lat-row");
+      var name = el("div", "name");
+      name.appendChild(el("span", null, n.name));
+      var bar = el("div", "bar"); var fill = el("i"); bar.appendChild(fill);
+      var val = el("div", "val", "—");
+      row.appendChild(name); row.appendChild(bar); row.appendChild(val);
+      box.appendChild(row);
+      n._ui = { fill: fill, val: val };
+    });
+  }
+  buildLatList();
+
+  function pingOnce(n) {
+    var url = n.url + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+    var ctrl = new AbortController();
+    var to = setTimeout(function () { ctrl.abort(); }, 8000);
+    var t0 = performance.now();
+    var opts = { signal: ctrl.signal, cache: "no-store", mode: n.mode === "same-origin" ? "same-origin" : n.mode, credentials: "omit", referrerPolicy: "no-referrer" };
+    if (n.mode === "no-cors") opts.mode = "no-cors";
+    return fetch(url, opts).then(function (r) {
+      clearTimeout(to);
+      if (n.mode === "cors" && !r.ok) throw new Error("HTTP " + r.status);
+      return performance.now() - t0;
+    }).catch(function (e) { clearTimeout(to); throw e; });
+  }
+
+  var latRunning = false;
+  function runLatency() {
+    if (latRunning) return;
+    latRunning = true;
+    var btn = $("#latBtn"), status = $("#latStatus");
+    btn.disabled = true; btn.textContent = "Testing…";
+    buildLatList();
+    var results = [];
+    var overall = 0;
+
+    var chain = Promise.resolve();
+    NODES.forEach(function (n) {
+      chain = chain.then(function () {
+        var ui = n._ui;
+        ui.val.textContent = "…";
+        var samples = [];
+        var i = 0;
+        var s = Promise.resolve();
+        function step() {
+          if (i >= SAMPLES + 1) return Promise.resolve();
+          i++;
+          return pingOnce(n).then(function (ms) {
+            if (i > 1) samples.push(ms);         // drop warm-up
+            ui.val.textContent = Math.round(ms) + " ms";
+            return step();
+          }, function (err) {
+            throw err;
+          });
+        }
+        return step().then(function () {
+          if (!samples.length) throw new Error("no samples");
+          var min = Math.min.apply(null, samples);
+          var avg = samples.reduce(function (a, b) { return a + b; }, 0) / samples.length;
+          var max = Math.max.apply(null, samples);
+          results.push({ name: n.name, min: min, avg: avg, jitter: max - min, n: samples.length });
+          ui.val.innerHTML = "<b>" + Math.round(min) + "</b> / " + Math.round(avg) + " ms";
+          var cls = avg > 400 ? "bad" : avg > 150 ? "warn" : "";
+          ui.fill.className = cls;
+          ui.fill.style.width = Math.max(6, Math.min(100, 100 - (Math.log10(Math.max(avg, 1)) / Math.log10(1500)) * 100)) + "%";
+        }).catch(function (err) {
+          results.push({ name: n.name, failed: true, err: err && err.message });
+          ui.val.innerHTML = '<span style="color:var(--bad)">unreachable</span>';
+          ui.fill.style.width = "100%";
+          ui.fill.className = "bad";
+          ui.fill.style.opacity = ".35";
+        });
       });
     });
-  });
 
-  function utf8ToBase64(str) {
-    var bytes = new TextEncoder().encode(str);
-    var bin = "";
-    for (var i = 0; i < bytes.length; i++) { bin += String.fromCharCode(bytes[i]); }
-    return btoa(bin);
-  }
-  function base64ToUtf8(b64) {
-    var clean = b64.replace(/[\r\n\t ]+/g, "").replace(/-/g, "+").replace(/_/g, "/");
-    while (clean.length % 4) { clean += "="; }
-    var bin = atob(clean);
-    var bytes = new Uint8Array(bin.length);
-    for (var i = 0; i < bin.length; i++) { bytes[i] = bin.charCodeAt(i); }
-    return new TextDecoder("utf-8", { fatal: false }).decode(bytes);
-  }
-
-  $("codecRun").addEventListener("click", function () {
-    var input = codecIn.value;
-    if (!input) { setStatus(codecStatus, "bad", "Input is empty"); return; }
-    try {
-      var result = "";
-      if (codecMode === "b64enc") result = utf8ToBase64(input);
-      else if (codecMode === "b64dec") result = base64ToUtf8(input);
-      else if (codecMode === "urlenc") result = encodeURIComponent(input);
-      else result = decodeURIComponent(input.replace(/\+/g, " "));
-      codecOut.textContent = result;
-      setStatus(codecStatus, "ok", "Done · " + result.length + " characters");
-    } catch (e) {
-      codecOut.textContent = "";
-      setStatus(codecStatus, "bad", "Cannot decode · " + e.message);
-    }
-  });
-
-  $("codecSwap").addEventListener("click", function () {
-    if (!codecOut.textContent) { toast("Run the tool first"); return; }
-    codecIn.value = codecOut.textContent;
-    codecOut.textContent = "";
-  });
-
-  $("codecCopy").addEventListener("click", function () { copyText(codecOut.textContent, "Result"); });
-
-  /* ---------- Time ---------- */
-  var tsIn = $("tsIn"), dtIn = $("dtIn"), tsOut = $("tsOut"), tsStatus = $("tsStatus");
-
-  function pad(n) { return n < 10 ? "0" + n : "" + n; }
-
-  function tickNow() {
-    var d = new Date();
-    $("nowSec").textContent = Math.floor(d.getTime() / 1000);
-    $("nowMs").textContent = d.getTime();
-  }
-  tickNow();
-  setInterval(tickNow, 1000);
-
-  function fmtLocal(d) {
-    return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()) + " " +
-      pad(d.getHours()) + ":" + pad(d.getMinutes()) + ":" + pad(d.getSeconds());
-  }
-
-  $("tsRun").addEventListener("click", function () {
-    var lines = [];
-    var tsRaw = tsIn.value.trim();
-    var dtRaw = dtIn.value.trim();
-    if (!tsRaw && !dtRaw) { setStatus(tsStatus, "bad", "Enter a timestamp or a date"); return; }
-    try {
-      if (tsRaw) {
-        if (!/^-?\d+(\.\d+)?$/.test(tsRaw)) { throw new Error("Timestamp must be a number"); }
-        var n = Number(tsRaw);
-        var ms = tsRaw.replace("-", "").split(".")[0].length > 10 ? n : n * 1000;
-        var d = new Date(Math.round(ms));
-        if (isNaN(d.getTime())) { throw new Error("Timestamp out of range"); }
-        lines.push("Local     " + fmtLocal(d));
-        lines.push("UTC       " + d.toISOString().replace("T", " ").replace(".000Z", " UTC"));
-        lines.push("Seconds   " + Math.floor(d.getTime() / 1000));
-        lines.push("Millis    " + d.getTime());
+    chain.then(function () {
+      var ok = results.filter(function (r) { return !r.failed; });
+      var fastest = ok.slice().sort(function (a, b) { return a.min - b.min; })[0];
+      var avgAll = ok.length ? ok.reduce(function (a, b) { return a + b.avg; }, 0) / ok.length : 0;
+      if (!ok.length) {
+        status.innerHTML = '<span style="color:var(--bad)">All test nodes were unreachable — the network may block these hosts.</span>';
+      } else {
+        var verdict = avgAll < 60 ? "excellent" : avgAll < 150 ? "good" : avgAll < 350 ? "fair" : "slow";
+        status.innerHTML = "Best: <b>" + fastest.name + " · " + Math.round(fastest.min) + " ms</b> · average across " + ok.length + " nodes <b>" +
+          Math.round(avgAll) + " ms</b> (" + verdict + ")" + (results.length > ok.length ? " · " + (results.length - ok.length) + " node(s) unreachable" : "");
       }
-      if (dtRaw) {
-        var parsed = new Date(dtRaw.replace(" ", "T"));
-        if (isNaN(parsed.getTime())) { throw new Error("Unrecognised date — try 2026-12-13T21:30"); }
-        lines.push("Input     " + dtRaw + (/(Z|[+-]\d{2}:?\d{2})$/.test(dtRaw) ? " (explicit offset)" : " (local time)"));
-        lines.push("Seconds   " + Math.floor(parsed.getTime() / 1000));
-        lines.push("Millis    " + parsed.getTime());
-      }
-      tsOut.textContent = lines.join("\n");
-      setStatus(tsStatus, "ok", "Converted");
-    } catch (e) {
-      tsOut.textContent = "";
-      setStatus(tsStatus, "bad", e.message);
-    }
-  });
-
-  $("tsNow").addEventListener("click", function () {
-    tsIn.value = Math.floor(Date.now() / 1000);
-    var d = new Date();
-    dtIn.value = d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()) + "T" +
-      pad(d.getHours()) + ":" + pad(d.getMinutes());
-    setStatus(tsStatus, "", "");
-  });
-
-  $("tsCopy").addEventListener("click", function () { copyText(tsOut.textContent, "Result"); });
-
-  /* ---------- Generator ---------- */
-  var SETS = { upper: "ABCDEFGHIJKLMNOPQRSTUVWXYZ", lower: "abcdefghijklmnopqrstuvwxyz", digit: "0123456789", symbol: "!@#$%^&*()-_=+[]{};:,.?/" };
-
-  function randInt(max) {
-    if (window.crypto && crypto.getRandomValues) {
-      var limit = Math.floor(4294967296 / max) * max;
-      var arr = new Uint32Array(1);
-      do { crypto.getRandomValues(arr); } while (arr[0] >= limit);
-      return arr[0] % max;
-    }
-    return Math.floor(Math.random() * max);
-  }
-
-  function generatePassword() {
-    var pool = "";
-    ["csUpper", "csLower", "csDigit", "csSymbol"].forEach(function (id) {
-      if ($(id).checked) { pool += SETS[id === "csUpper" ? "upper" : id === "csLower" ? "lower" : id === "csDigit" ? "digit" : "symbol"]; }
+      btn.disabled = false; btn.textContent = "Run again";
+      latRunning = false;
+      var now = new Date();
+      status.setAttribute("data-at", now.toLocaleTimeString());
     });
-    if (!pool) { setStatus($("genStatus"), "bad", "Select at least one character set"); return; }
-    var len = Number($("pwLen").value);
-    var out = "";
-    for (var i = 0; i < len; i++) { out += pool[randInt(pool.length)]; }
-    $("pwOut").textContent = out;
-    setStatus($("genStatus"), "ok", "Password · " + len + " chars · " + pool.length + " possible characters");
+  }
+  $("#latBtn").addEventListener("click", runLatency);
+
+  /* ---------- copy ---------- */
+  $("#copyBtn").addEventListener("click", function () {
+    var lines = [];
+    lines.push("lll.vc.ci self-check · " + new Date().toISOString());
+    lines.push("IP: " + (ipInfo.ip || ipInfo.v4 || "unknown") + (geo && geo.type ? " (" + geo.type + ")" : ""));
+    if (geo) {
+      lines.push("Location: " + [geo.city, geo.region && geo.region.split(" · ")[0], geo.country].filter(Boolean).join(", "));
+      lines.push("ISP: " + (geo.isp || "?") + (geo.asn ? " · AS" + String(geo.asn).replace(/^AS/i, "") : ""));
+    }
+    var p = parseUA(navigator.userAgent);
+    lines.push("Device: " + p.os + " · " + p.browser + (p.ver ? " " + p.ver.split(".")[0] : "") + " · " + (p.engine));
+    lines.push("Screen: " + screen.width + "x" + screen.height + " @" + (window.devicePixelRatio || 1) + "x · viewport " + window.innerWidth + "x" + window.innerHeight);
+    lines.push("Language: " + navigator.language + " · " + (Intl.DateTimeFormat().resolvedOptions().timeZone || "?"));
+    lines.push("CPU: " + (navigator.hardwareConcurrency || "?") + " threads");
+    var txt = lines.join("\n");
+    var done = function () {
+      var b = $("#copyBtn"); var old = b.textContent;
+      b.textContent = "✓ Copied"; setTimeout(function () { b.textContent = old; }, 1400);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(txt).then(done, function () { fallbackCopy(txt, done); });
+    } else fallbackCopy(txt, done);
+  });
+  function fallbackCopy(txt, cb) {
+    var ta = document.createElement("textarea");
+    ta.value = txt; ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand("copy"); cb(); } catch (e) {}
+    document.body.removeChild(ta);
   }
 
-  function uuidv4() {
-    if (window.crypto && crypto.randomUUID) { return crypto.randomUUID(); }
-    var b = new Uint8Array(16);
-    crypto.getRandomValues(b);
-    b[6] = (b[6] & 0x0f) | 0x40;
-    b[8] = (b[8] & 0x3f) | 0x80;
-    var h = [];
-    for (var i = 0; i < 16; i++) { h.push((b[i] + 0x100).toString(16).slice(1)); }
-    return h.slice(0, 4).join("") + "-" + h.slice(4, 6).join("") + "-" + h.slice(6, 8).join("") + "-" +
-      h.slice(8, 10).join("") + "-" + h.slice(10, 16).join("");
-  }
+  /* ---------- boot ---------- */
+  paintDevice();
+  paintScreen();
+  paintLang();
+  paintHardware();
+  probeWebRTC();
 
-  $("pwLen").addEventListener("input", function () { $("pwLenOut").textContent = $("pwLen").value; });
-  $("pwGen").addEventListener("click", generatePassword);
-  $("pwCopy").addEventListener("click", function () {
-    var t = $("pwOut").textContent;
-    if (t === "—") { toast("Generate a password first"); return; }
-    copyText(t, "Password");
-  });
-  $("uuidGen").addEventListener("click", function () {
-    $("uuidOut").textContent = uuidv4();
-    setStatus($("genStatus"), "ok", "UUID v4 generated");
-  });
-  $("uuidCopy").addEventListener("click", function () {
-    var t = $("uuidOut").textContent;
-    if (t === "—") { toast("Generate a UUID first"); return; }
-    copyText(t, "UUID");
+  window.addEventListener("resize", function () { paintScreen(); });
+  if (screen.orientation && screen.orientation.addEventListener) screen.orientation.addEventListener("change", paintScreen);
+
+  Promise.all([loadIpwho(), loadIpapi()]).then(function (res) {
+    geo = normalize(res[0], res[1]);
+    geoResolved = true;
+    paintHero();
+    paintGeo();
   });
 
-  /* ---------- init ---------- */
-  generatePassword();
-  $("uuidOut").textContent = uuidv4();
-  $("y").textContent = new Date().getFullYear();
+  Promise.all([
+    loadIpify("https://api4.ipify.org?format=json", srcIpify4, "v4"),
+    loadIpify("https://api6.ipify.org?format=json", srcIpify6, "v6")
+  ]).then(function (res) {
+    ipInfo.v4 = res[0];
+    ipInfo.v6 = res[1];
+    if (srcIpify6.state === "failed") {
+      srcIpify6.state = "warn";
+      srcIpify6.msg = "no IPv6 route";
+      renderSources();
+    }
+    if (!geo && geoResolved) { paintHero(); paintGeo(); }
+    else { paintHero(); if (geo) paintGeo(); }
+  });
+
+  // fall back to ipify if both geo services failed
+  setTimeout(function () {
+    if (!geoResolved) return;
+    if (!geo && !ipInfo.ip) {
+      ipInfo.ip = ipInfo.v4 || ipInfo.v6 || null;
+      paintHero();
+    }
+  }, 300);
 })();
 </script>
 </body>
